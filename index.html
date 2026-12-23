@@ -1,0 +1,32 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>I miei gacha</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui;max-width:600px;margin:auto;padding:16px}li{margin:6px 0}input,button{font:inherit;margin:2px;max-width:100%}nav button[aria-pressed=true]{font-weight:700;border:2px solid #47c}.ok{text-decoration:line-through;opacity:.6}</style>
+<nav id="nav"></nav><h1 id="titolo"></h1>
+<div class="solo"><label><input type="checkbox" id="daily"> Daily fatte oggi</label></div>
+<h2>Eventi</h2><ul id="lista"></ul>
+<div class="solo"><input id="n" placeholder="Evento"><input id="f" type="datetime-local"><button id="addE">Aggiungi evento</button>
+<h2>To Do List</h2><ul id="cose"></ul>
+<input id="t" placeholder="Cosa devi fare?"><button id="addT">Aggiungi</button></div>
+<script>
+const GIOCHI=["Honkai: Star Rail","Arknights","Endfield","FGO NA","Naruto Blazing","Black Clover M"];
+const leggi=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch{return d}},salva=(k,v)=>localStorage[k]=JSON.stringify(v);
+let miei=leggi("miei",[]),todo=leggi("todo",{}),fatti=leggi("fatti",{}),auto=[],gioco="Tutti";
+function el(tag,testo){const x=document.createElement(tag);if(testo)x.textContent=testo;return x}
+function bottone(testo,azione){const b=el("button",testo);b.onclick=azione;return b}
+function mostra(){
+ const oggi=new Date().toDateString();if(fatti.giorno!==oggi)fatti={giorno:oggi};
+ nav.replaceChildren(...["Tutti",...GIOCHI].map(g=>{const b=bottone(g,()=>{gioco=g;mostra()});b.setAttribute("aria-pressed",g===gioco);return b}));
+ const tutti=gioco==="Tutti";titolo.textContent=tutti?"Tutte le scadenze":gioco;document.querySelectorAll(".solo").forEach(x=>x.hidden=tutti);daily.checked=!!fatti[gioco];
+ lista.replaceChildren(...[...auto,...miei].filter(e=>(tutti||e.gioco===gioco)&&e.fine*1000>Date.now()).sort((a,b)=>a.fine-b.fine).map(e=>{
+  const h=Math.floor((e.fine-Date.now()/1000)/3600),li=el("li",`${tutti?e.gioco+": ":""}${e.nome} – ${Math.floor(h/24)}g ${h%24}h `);
+  if(miei.includes(e))li.append(bottone("✕",()=>{miei.splice(miei.indexOf(e),1);salva("miei",miei);mostra()}));return li}));
+ const mie=tutti?[]:todo[gioco]??=[];
+ cose.replaceChildren(...mie.map((v,i)=>{const li=el("li"),c=el("input"),s=el("span",v.testo);c.type="checkbox";c.checked=v.fatto;if(v.fatto)s.className="ok";
+  c.onchange=()=>{v.fatto=c.checked;salva("todo",todo);mostra()};
+  li.append(c,s," ",bottone("✕",()=>{mie.splice(i,1);salva("todo",todo);mostra()}));return li}))}
+daily.onchange=()=>{fatti[gioco]=daily.checked;salva("fatti",fatti)};
+addE.onclick=()=>{if(!n.value||!f.value)return;miei.push({gioco,nome:n.value,fine:new Date(f.value)/1000});salva("miei",miei);n.value=f.value="";mostra()};
+addT.onclick=()=>{if(!t.value.trim())return;(todo[gioco]??=[]).push({testo:t.value.trim(),fatto:false});salva("todo",todo);t.value="";mostra()};
+t.onkeydown=e=>{if(e.key==="Enter")addT.click()};
+mostra();setInterval(mostra,60000);
+fetch("eventi.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{auto=d;mostra()}).catch(()=>{});
+</script></html>
