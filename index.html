@@ -10,6 +10,7 @@
 const GIOCHI=["Honkai: Star Rail","Arknights","Endfield","FGO NA","Naruto Blazing","Black Clover M"];
 const leggi=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch{return d}},salva=(k,v)=>localStorage[k]=JSON.stringify(v);
 let miei=leggi("miei",[]),todo=leggi("todo",{}),fatti=leggi("fatti",{}),auto=[],gioco="Tutti";
+const italiana=s=>new Date(s*1000).toLocaleString("it-IT",{timeZone:"Europe/Rome",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
 function el(tag,testo){const x=document.createElement(tag);if(testo)x.textContent=testo;return x}
 function bottone(testo,azione){const b=el("button",testo);b.onclick=azione;return b}
 function mostra(){
@@ -17,7 +18,7 @@ function mostra(){
  nav.replaceChildren(...["Tutti",...GIOCHI].map(g=>{const b=bottone(g,()=>{gioco=g;mostra()});b.setAttribute("aria-pressed",g===gioco);return b}));
  const tutti=gioco==="Tutti";titolo.textContent=tutti?"Tutte le scadenze":gioco;document.querySelectorAll(".solo").forEach(x=>x.hidden=tutti);daily.checked=!!fatti[gioco];
  lista.replaceChildren(...[...auto,...miei].filter(e=>(tutti||e.gioco===gioco)&&e.fine*1000>Date.now()).sort((a,b)=>a.fine-b.fine).map(e=>{
-  const h=Math.floor((e.fine-Date.now()/1000)/3600),li=el("li",`${tutti?e.gioco+": ":""}${e.nome} – ${Math.floor(h/24)}g ${h%24}h `);
+  const h=Math.floor((e.fine-Date.now()/1000)/3600),li=el("li",`${tutti?e.gioco+": ":""}${e.nome} – ${Math.floor(h/24)}g ${h%24}h (${italiana(e.fine)}) `);
   if(miei.includes(e))li.append(bottone("✕",()=>{miei.splice(miei.indexOf(e),1);salva("miei",miei);mostra()}));return li}));
  const mie=tutti?[]:todo[gioco]??=[];
  cose.replaceChildren(...mie.map((v,i)=>{const li=el("li"),c=el("input"),s=el("span",v.testo);c.type="checkbox";c.checked=v.fatto;if(v.fatto)s.className="ok";
