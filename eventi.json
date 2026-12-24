@@ -16,21 +16,6 @@
  },
  {
   "gioco": "Endfield",
-  "nome": "Combat Drills",
-  "fine": 1798045200.0
- },
- {
-  "gioco": "Endfield",
-  "nome": "Roaming Wilderpaw Sign-In",
-  "fine": 1798045200.0
- },
- {
-  "gioco": "Endfield",
-  "nome": "Caps! Shrooms! FUNGI!",
-  "fine": 1798045200.0
- },
- {
-  "gioco": "Endfield",
   "nome": "Array Building: Mend the Old Gash",
   "fine": 1799272800.0
  },
@@ -63,16 +48,6 @@
   "gioco": "Endfield",
   "nome": "Sanity Supply",
   "fine": 1799272800.0
- },
- {
-  "gioco": "Endfield",
-  "nome": "Seal of Jade Issue",
-  "fine": 1798045200.0
- },
- {
-  "gioco": "Endfield",
-  "nome": "Anvil, Backpack, Plus A Pot o'Honey",
-  "fine": 1798045200.0
  },
  {
   "gioco": "Endfield",
@@ -148,6 +123,11 @@
   "gioco": "FGO NA",
   "nome": "[FFFF00] Special Release Conditions![-]",
   "fine": 1798775999
+ },
+ {
+  "gioco": "Arknights",
+  "nome": "Act or Die - Rerun",
+  "fine": 1799146799
  },
  {
   "gioco": "Arknights",
